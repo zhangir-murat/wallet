@@ -1,0 +1,237 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+
+/* Begin PBXBuildFile section */
+        AA1000000000000000000001 /* WalletPrototypeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000001; };
+        AA1000000000000000000002 /* WalletStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000002; };
+        AA1000000000000000000003 /* DemoWallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000003; };
+        AA1000000000000000000004 /* CardDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000004; };
+        AA1000000000000000000005 /* WalletStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000005; };
+        AA1000000000000000000006 /* WalletHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000006; };
+        AA1000000000000000000007 /* WalletItemDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000007; };
+        AA1000000000000000000008 /* WalletPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000008; };
+        AA1000000000000000000009 /* WalletEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000009; };
+        AA100000000000000000000A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA200000000000000000000A; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+        AA2000000000000000000001 /* WalletPrototypeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletPrototypeApp.swift; sourceTree = "<group>"; };
+        AA2000000000000000000002 /* WalletStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletStore.swift; sourceTree = "<group>"; };
+        AA2000000000000000000003 /* DemoWallet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoWallet.swift; sourceTree = "<group>"; };
+        AA2000000000000000000004 /* CardDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDesign.swift; sourceTree = "<group>"; };
+        AA2000000000000000000005 /* WalletStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletStyle.swift; sourceTree = "<group>"; };
+        AA2000000000000000000006 /* WalletHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletHome.swift; sourceTree = "<group>"; };
+        AA2000000000000000000007 /* WalletItemDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletItemDetail.swift; sourceTree = "<group>"; };
+        AA2000000000000000000008 /* WalletPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletPresentation.swift; sourceTree = "<group>"; };
+        AA2000000000000000000009 /* WalletEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletEditors.swift; sourceTree = "<group>"; };
+        AA200000000000000000000A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+        AA200000000000000000000B /* WalletPrototype.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WalletPrototype.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+        AA3000000000000000000001 /* Frameworks */ = {
+            isa = PBXFrameworksBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+        AA4000000000000000000001 = {
+            isa = PBXGroup;
+            children = (
+                AA4000000000000000000002 /* WalletPrototype */,
+                AA4000000000000000000003 /* Products */,
+            );
+            sourceTree = "<group>";
+        };
+        AA4000000000000000000002 /* WalletPrototype */ = {
+            isa = PBXGroup;
+            children = (
+                AA2000000000000000000001 /* WalletPrototypeApp.swift */,
+                AA2000000000000000000002 /* WalletStore.swift */,
+                AA2000000000000000000003 /* DemoWallet.swift */,
+                AA2000000000000000000004 /* CardDesign.swift */,
+                AA2000000000000000000005 /* WalletStyle.swift */,
+                AA2000000000000000000006 /* WalletHome.swift */,
+                AA2000000000000000000007 /* WalletItemDetail.swift */,
+                AA2000000000000000000008 /* WalletPresentation.swift */,
+                AA2000000000000000000009 /* WalletEditors.swift */,
+                AA200000000000000000000A /* Assets.xcassets */,
+            );
+            path = WalletPrototype;
+            sourceTree = "<group>";
+        };
+        AA4000000000000000000003 /* Products */ = {
+            isa = PBXGroup;
+            children = (AA200000000000000000000B /* WalletPrototype.app */,);
+            name = Products;
+            sourceTree = "<group>";
+        };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+        AA5000000000000000000001 /* WalletPrototype */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = AA9000000000000000000002;
+            buildPhases = (
+                AA6000000000000000000002 /* Sources */,
+                AA3000000000000000000001 /* Frameworks */,
+                AA6000000000000000000001 /* Resources */,
+            );
+            buildRules = ();
+            dependencies = ();
+            name = WalletPrototype;
+            productName = WalletPrototype;
+            productReference = AA200000000000000000000B /* WalletPrototype.app */;
+            productType = "com.apple.product-type.application";
+        };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+        AA7000000000000000000001 /* Project object */ = {
+            isa = PBXProject;
+            attributes = {
+                LastSwiftUpdateCheck = 1500;
+                LastUpgradeCheck = 1500;
+                TargetAttributes = { AA5000000000000000000001 = { CreatedOnToolsVersion = 15.0; }; };
+            };
+            buildConfigurationList = AA9000000000000000000001;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            hasScannedForEncodings = 0;
+            knownRegions = (en, Base,);
+            mainGroup = AA4000000000000000000001;
+            productRefGroup = AA4000000000000000000003 /* Products */;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (AA5000000000000000000001 /* WalletPrototype */,);
+        };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+        AA6000000000000000000001 /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (AA100000000000000000000A /* Assets.xcassets in Resources */,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+        AA6000000000000000000002 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                AA1000000000000000000001,
+                AA1000000000000000000002,
+                AA1000000000000000000003,
+                AA1000000000000000000004,
+                AA1000000000000000000005,
+                AA1000000000000000000006,
+                AA1000000000000000000007,
+                AA1000000000000000000008,
+                AA1000000000000000000009,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+        AA8000000000000000000001 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                DEBUG_INFORMATION_FORMAT = dwarf;
+                ENABLE_TESTABILITY = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                ONLY_ACTIVE_ARCH = YES;
+                SDKROOT = iphoneos;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            };
+            name = Debug;
+        };
+        AA8000000000000000000002 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                SDKROOT = iphoneos;
+                SWIFT_COMPILATION_MODE = wholemodule;
+            };
+            name = Release;
+        };
+        AA8000000000000000000003 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_CFBundleDisplayName = "OrangeTower Wallet";
+                INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+                MARKETING_VERSION = 0.1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.orangetoweranalytics.walletprototype;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Debug;
+        };
+        AA8000000000000000000004 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_CFBundleDisplayName = "OrangeTower Wallet";
+                INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+                MARKETING_VERSION = 0.1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.orangetoweranalytics.walletprototype;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Release;
+        };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+        AA9000000000000000000001 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (AA8000000000000000000001, AA8000000000000000000002,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        AA9000000000000000000002 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (AA8000000000000000000003, AA8000000000000000000004,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+/* End XCConfigurationList section */
+    };
+    rootObject = AA7000000000000000000001 /* Project object */;
+}
