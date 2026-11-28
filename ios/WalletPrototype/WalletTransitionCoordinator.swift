@@ -1,5 +1,6 @@
-import SwiftUI
 import Observation
+import QuartzCore
+import SwiftUI
 
 /// Cards keep the store's stable string identifiers through every transition.
 typealias WalletCardID = String
@@ -58,6 +59,18 @@ final class WalletTransitionCoordinator {
 
     private var generation = 0
     private var pending: CardSelectionSnapshot?
+    /// Debug autoplay asks the stack to select a card; the stack supplies the real geometry.
+    var scriptedSelection: WalletCardID?
+    #if DEBUG
+    private var startedAt: CFTimeInterval = 0
+    private func logStart() { startedAt = CACurrentMediaTime() }
+    private func log(_ event: String) {
+        print(String(format: "WALLET_TRANSITION %@ %@ %.0f ms", event, state.cardID ?? "-", (CACurrentMediaTime() - startedAt) * 1000))
+    }
+    #else
+    private func logStart() {}
+    private func log(_ event: String) {}
+    #endif
 
     var selectedID: WalletCardID? { state.cardID }
     var pathway: TransitionPathway { snapshot?.pathway ?? .payment }
@@ -98,6 +111,7 @@ final class WalletTransitionCoordinator {
         let token = generation
         state = .expanding(id)
         dragOffset = 0
+        logStart()
 
         if reduceMotion {
             crossfade(token: token) { [self] in
@@ -111,6 +125,7 @@ final class WalletTransitionCoordinator {
         } completion: { [weak self] in
             guard let self, self.generation == token else { return }
             self.state = .expanded(id)
+            self.log("expanded(\(self.pathway == .pass ? "pass" : "payment"))")
         }
         withAnimation(tuning.toolbarAnimation) { chrome = 1 }
         withAnimation(tuning.transactionInAnimation) { details = 1 }
@@ -129,6 +144,7 @@ final class WalletTransitionCoordinator {
         generation += 1
         let token = generation
         state = .collapsing(id)
+        logStart()
 
         if reduceMotion {
             crossfade(token: token) { [self] in
@@ -149,6 +165,7 @@ final class WalletTransitionCoordinator {
     }
 
     private func finishCollapse(reduceMotion: Bool) {
+        log("collapsed(\(pathway == .pass ? "pass" : "payment"))")
         state = .collapsed
         snapshot = nil
         if let next = pending {

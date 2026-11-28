@@ -82,6 +82,9 @@ struct WalletHome: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { QRCodeCache.shared.preload(store.state.items.map(\.code)) }
+            #if DEBUG
+            .task { await runAutoplayIfRequested() }
+            #endif
             .onChange(of: store.state.items.map(\.id)) { _, ids in
                 if let selected = coordinator.selectedID, !ids.contains(selected) { coordinator.resetImmediately() }
             }
@@ -252,6 +255,34 @@ struct WalletHome: View {
             }
         }
     }
+
+    #if DEBUG
+    /// `-WalletAutoplay` drives a scripted run of every transition for simulator recordings in CI.
+    private func runAutoplayIfRequested() async {
+        guard ProcessInfo.processInfo.arguments.contains("-WalletAutoplay") else { return }
+        func pause(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+        let speed = ProcessInfo.processInfo.arguments.contains("-WalletSlowMotion") ? 0.25 : 1
+        coordinator.tuning.playbackSpeed = speed
+        let wait = 1 / speed
+        await pause(2)
+        print("AUTOPLAY payment open")
+        coordinator.scriptedSelection = "halo"; await pause(1.4 * wait)
+        print("AUTOPLAY payment close")
+        coordinator.close(reduceMotion: false); await pause(1.4 * wait)
+        withAnimation(.snappy(duration: 0.25)) { selection = "passes" }; await pause(1.5)
+        print("AUTOPLAY pass open")
+        coordinator.scriptedSelection = "board"; await pause(1.4 * wait)
+        print("AUTOPLAY pass close")
+        coordinator.close(reduceMotion: false); await pause(1.4 * wait)
+        print("AUTOPLAY interrupt: open, close mid-flight, reopen mid-close")
+        coordinator.scriptedSelection = "coffee"; await pause(0.15 * wait)
+        coordinator.close(reduceMotion: false); await pause(0.12 * wait)
+        coordinator.scriptedSelection = "coffee"; await pause(1.4 * wait)
+        coordinator.close(reduceMotion: false); await pause(1.4 * wait)
+        print("AUTOPLAY state \(coordinator.state == .collapsed ? "collapsed" : "NOT collapsed") progress \(coordinator.progress)")
+        print("AUTOPLAY done")
+    }
+    #endif
 
     private func updateMetrics(_ proxy: GeometryProxy) {
         metrics.size = proxy.size

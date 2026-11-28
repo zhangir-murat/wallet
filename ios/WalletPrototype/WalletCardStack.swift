@@ -72,6 +72,12 @@ struct WalletCardStack: View {
         }
         .frame(width: width, height: geometry.totalHeight, alignment: .top)
         .frame(maxWidth: .infinity)
+        .onChange(of: coordinator.scriptedSelection) { _, id in
+            guard let id, let index = items.firstIndex(where: { $0.id == id }) else { return }
+            coordinator.scriptedSelection = nil
+            let item = items[index]
+            select(item, index: index, natural: geometry.top[id] ?? 0, height: geometry.height[id] ?? 0)
+        }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.frame(in: .named(WalletSpace.name)).minY
         } action: { newValue in

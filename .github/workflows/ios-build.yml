@@ -16,7 +16,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,4 +26,44 @@ jobs:
           xcodebuild -project ios/WalletPrototype.xcodeproj
           -scheme WalletPrototype -configuration Debug
           -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build -quiet
           CODE_SIGNING_ALLOWED=NO build
+      - name: Run the card transition demo on an iPhone simulator
+        run: |
+          set -euo pipefail
+          mkdir -p demo
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [d for runtime, list_ in devices.items() if "iOS" in runtime for d in list_ if d["name"].startswith("iPhone")]
+          pro = [d for d in phones if "Pro" in d["name"] and "Max" not in d["name"]]
+          print((pro or phones)[-1]["udid"])')
+          xcrun simctl list devices | grep "$UDID" | tee demo/device.txt
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/WalletPrototype.app
+          for MODE in normal slow; do
+            ARGS="-WalletAutoplay"
+            DURATION=20
+            if [ "$MODE" = slow ]; then ARGS="-WalletAutoplay -WalletSlowMotion"; DURATION=40; fi
+            xcrun simctl terminate "$UDID" com.orangetoweranalytics.walletprototype 2>/dev/null || true
+            xcrun simctl io "$UDID" recordVideo --codec=h264 --force "demo/transitions-$MODE.mp4" &
+            REC=$!
+            sleep 2
+            xcrun simctl launch --terminate-running-process --stdout="$PWD/demo/log-$MODE.txt" --stderr="$PWD/demo/err-$MODE.txt" \
+              "$UDID" com.orangetoweranalytics.walletprototype $ARGS
+            for i in $(seq 1 "$DURATION"); do
+              sleep 1
+              if [ "$MODE" = normal ]; then xcrun simctl io "$UDID" screenshot "demo/frame-$(printf %02d "$i").png" >/dev/null 2>&1 || true; fi
+            done
+            kill -INT "$REC"; wait "$REC" || true
+          done
+          echo "---- transition log (normal speed) ----"
+          cat demo/log-normal.txt || true
+      - name: Upload the recordings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallet-transition-demo
+          path: demo/
+          retention-days: 7
