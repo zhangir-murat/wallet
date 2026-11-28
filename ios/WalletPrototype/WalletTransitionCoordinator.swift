@@ -177,7 +177,7 @@ final class WalletTransitionCoordinator {
     /// Ends any transition at once, e.g. when the selected item is removed.
     func resetImmediately() {
         generation += 1
-        var transaction = Transaction(animation: nil)
+        var transaction = SwiftUI.Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             progress = 0; chrome = 0; details = 0; dragOffset = 0; reduceMotionHidden = false
@@ -194,7 +194,7 @@ final class WalletTransitionCoordinator {
         state = .interactiveDismissal(id)
         // Follow the finger 1:1 downward; resist upward travel.
         let value = translation >= 0 ? translation : -rubberBand(-translation, limit: 60)
-        var transaction = Transaction(animation: nil)
+        var transaction = SwiftUI.Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) { dragOffset = value }
     }
@@ -218,7 +218,7 @@ final class WalletTransitionCoordinator {
 
     func scrub(to value: CGFloat) {
         guard isScrubbing else { return }
-        var transaction = Transaction(animation: nil)
+        var transaction = SwiftUI.Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             progress = value
@@ -234,7 +234,7 @@ final class WalletTransitionCoordinator {
             reduceMotionHidden = true
         } completion: { [weak self] in
             guard let self, self.generation == token else { return }
-            var transaction = Transaction(animation: nil)
+            var transaction = SwiftUI.Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction, change)
             withAnimation(self.tuning.reduceMotionAnimation, completionCriteria: .logicallyComplete) {
