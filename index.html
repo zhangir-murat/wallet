@@ -8,19 +8,19 @@
   --desk:#e4e6ec; --desk-fg:#1d1d1f; --desk-muted:#5f6370;
   --bg:#f2f2f7; --surface:#ffffff; --surface2:#e5e5ea; --fg:#000000; --fg2:#6c6c72; --sep:#d1d1d6;
   --tint:#007aff; --pill:#ffffff; --pill-on:#000000; --pill-on-fg:#ffffff;
-  --danger:#ff3b30; --ok:#34c759; --scrim:rgba(0,0,0,.32); --sheet:#f2f2f7;
+  --bar:#ffffff; --chip:#e9edf1; --spring:cubic-bezier(.3,.85,.25,1.06); --danger:#ff3b30; --ok:#34c759; --scrim:rgba(0,0,0,.32); --sheet:#f2f2f7;
   --shadow:0 1px 0 rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.14);
   --font:'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --desk:#101114; --desk-fg:#f2f2f5; --desk-muted:#9a9eab;
   --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --fg:#ffffff; --fg2:#98989f; --sep:#38383a;
-  --tint:#0a84ff; --pill:#1c1c1e; --pill-on:#ffffff; --pill-on-fg:#000000; --scrim:rgba(0,0,0,.55); --sheet:#1c1c1e;
+  --tint:#0a84ff; --bar:#1c1c1e; --chip:#3a3a3c; --pill:#1c1c1e; --pill-on:#ffffff; --pill-on-fg:#000000; --scrim:rgba(0,0,0,.55); --sheet:#1c1c1e;
   --shadow:0 1px 0 rgba(255,255,255,.05), 0 8px 20px rgba(0,0,0,.6); color-scheme:dark}}
 :root[data-theme="dark"]{
   --desk:#101114; --desk-fg:#f2f2f5; --desk-muted:#9a9eab;
   --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --fg:#ffffff; --fg2:#98989f; --sep:#38383a;
-  --tint:#0a84ff; --pill:#1c1c1e; --pill-on:#ffffff; --pill-on-fg:#000000; --scrim:rgba(0,0,0,.55); --sheet:#1c1c1e;
+  --tint:#0a84ff; --bar:#1c1c1e; --chip:#3a3a3c; --pill:#1c1c1e; --pill-on:#ffffff; --pill-on-fg:#000000; --scrim:rgba(0,0,0,.55); --sheet:#1c1c1e;
   --shadow:0 1px 0 rgba(255,255,255,.05), 0 8px 20px rgba(0,0,0,.6); color-scheme:dark}
 
 html{box-sizing:border-box;height:100%}
@@ -84,12 +84,25 @@ body.bare .island.show{opacity:1;width:300px;margin-left:-150px}
 .hdr h1{flex:1;margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em}
 .cbtn{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .cbtn .ic{width:18px;height:18px}
-.pills{display:flex;gap:6px;margin:12px -14px 0;padding:2px 14px 4px;overflow-x:auto;scrollbar-width:none;transition:opacity .3s}
+.pills{position:relative;display:flex;width:max-content;max-width:100%;margin:12px auto 0;padding:4px;background:var(--bar);border-radius:999px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.09);overflow-x:auto;scrollbar-width:none;transition:opacity .3s}
 .pills::-webkit-scrollbar{display:none}
-.pill{flex:none;width:38px;height:38px;border-radius:50%;background:var(--pill);display:grid;place-items:center;transition:background .2s,color .2s,transform .15s}
-.pill .ic{width:18px;height:18px}
-.pill.on{background:var(--pill-on);color:var(--pill-on-fg)}
-.pill:active{transform:scale(.92)}
+.thumb{position:absolute;top:4px;left:0;height:38px;border-radius:999px;background:var(--chip);z-index:0;
+  transition:transform .36s var(--spring),width .36s var(--spring)}
+.thumb.nofx{transition:none}
+.sb{position:relative;z-index:1;flex:none;height:38px;display:flex;align-items:center;padding:0 8px;border-radius:999px;color:var(--fg2);transition:color .25s}
+.sb .ic{width:20px;height:20px}
+.sb .lab{display:block;flex:none;width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;font-weight:600;letter-spacing:-.01em;
+  transition:width .36s var(--spring),margin .36s var(--spring),opacity .16s}
+.sb.on{color:var(--fg)}
+.sb.on .lab{width:var(--w,120px);margin-left:7px;opacity:1;transition:width .36s var(--spring),margin .36s var(--spring),opacity .26s .06s}
+.sb:active .ic{transform:scale(.88)}
+.sb .ic{transition:transform .15s}
+.sym g{transition:fill .22s,stroke .22s}
+.sym .b{fill:transparent}
+.sb.on .sym .b{fill:currentColor}
+.sb.on .sym .d{stroke:var(--chip)}
+.nofx-all .sb .lab{transition:none!important}
 .sechead{display:flex;align-items:center;gap:10px;margin:16px 0 12px;min-height:30px;transition:opacity .3s}
 .tile{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
 .tile .ic{width:17px;height:17px;stroke-width:2}
@@ -377,7 +390,7 @@ body.bare .pay-x{top:14px}
     <h2>Wallet Simulator</h2>
     <p>A working prototype of the symbol-pill sections design. Everything below works inside the phone.</p>
     <ul>
-      <li><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span><b>Symbol pills</b> filter sections. Wallet opens on Default.</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span><b>Section bar</b> filter sections; the selected one slides open to show its name. Wallet opens on Favorites.</span></li>
       <li><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg><span><b>Tap a card</b> to open it. Swipe it down or tap the stack to go back.</span></li>
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M7 15a7 7 0 0 1 0-6M10.5 17a11 11 0 0 1 0-10M14 19a15 15 0 0 1 0-14"/></svg><span><b>Double-click the side button</b> to pay with your default card, then simulate a reader tap.</span></li>
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg><span><b>Press and hold</b> a card, then drag to reorder.</span></li>
@@ -426,6 +439,26 @@ const P = {
   bank:'<path d="M3 9l9-5 9 5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/>',
   arrow:'<path d="M4 12h15M14 7l5 5-5 5"/>'
 };
+const SYM = {
+  grid:{b:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'},
+  star:{b:'<path d="M12 3.6l2.6 5.2 5.8.9-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/>'},
+  card:{b:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/>', d:'<path d="M3 10h18M6.5 15h4"/>'},
+  key:{b:'<circle cx="8" cy="15.5" r="4"/>', s:'<path d="M11 12.5l8-8M16 7.5l2.5 2.5M13.8 9.7l2 2"/>', d:'<circle cx="8" cy="15.5" r="1.2"/>'},
+  briefcase:{b:'<rect x="3" y="7" width="18" height="12.5" rx="2.5"/>', s:'<path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>', d:'<path d="M3 12.5h18"/>'},
+  id:{b:'<rect x="3" y="5" width="18" height="14" rx="2.5"/>', d:'<circle cx="9" cy="10.8" r="2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/>'},
+  heart:{b:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.3a4.1 4.1 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>'},
+  ticket:{b:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/>', d:'<path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"/>'},
+  car:{b:'<path d="M4 17v-4l2-5h12l2 5v4z"/>', s:'<path d="M5.5 17v2h3v-2M15.5 17v2h3v-2"/>', d:'<path d="M4 13h16"/>'},
+  home:{b:'<path d="M4 11l8-7 8 7v9H4z"/>', d:'<path d="M10 20v-5h4v5"/>'},
+  plane:{b:'<path d="M10.5 20l1.5-6-7-2.5V9.5L12.5 11 13 4.5a1.5 1.5 0 0 1 3 0V11l5 2v2l-5-1-1.5 6z"/>'},
+  cup:{b:'<path d="M5 8h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/>', s:'<path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8 4v2M11 3.5v2.5M14 4v2"/>'},
+  gift:{b:'<rect x="4" y="9" width="16" height="11" rx="1.5"/>', s:'<path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>', d:'<path d="M12 9v11"/>'},
+  bag:{b:'<path d="M5 8h14l-1 12H6z"/>', s:'<path d="M9 10V7a3 3 0 0 1 6 0v3"/>'},
+  bank:{b:'<path d="M3 9l9-5 9 5z"/>', s:'<path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/>'}
+};
+const SYMNAME = {grid:'All', star:'Favorites', card:'Cards', key:'Keys', briefcase:'Work', id:'ID', heart:'Health', ticket:'Tickets', car:'Car', home:'Home', plane:'Travel', cup:'Coffee', gift:'Gifts', bag:'Shopping', bank:'Bank'};
+const sym = n => { const g = SYM[n]; if (!g) return ic(n);
+  return `<svg class="ic sym" viewBox="0 0 24 24" aria-hidden="true"><g class="b">${g.b||''}</g><g class="s">${g.s||''}</g><g class="d">${g.d||''}</g></svg>`; };
 const ic = (n, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -481,23 +514,31 @@ function seed(){
   ];
   const map = {}; cards.forEach(c => map[c.id] = c);
   return {
-    v:1, home:'default', payCard:'halo',
+    v:2, home:'default', payCard:'halo',
     sections:[
       {id:'all', name:'All', icon:'grid', color:'#636366'},
-      {id:'default', name:'Default', icon:'star', color:'#8e8e93', sub:'Pay & Express Mode'},
-      {id:'payment', name:'Payment', icon:'card', color:'#0a84ff'},
-      {id:'keys', name:'Keys & Home', icon:'key', color:'#ff9f0a'},
-      {id:'business', name:'Business', icon:'briefcase', color:'#5e5ce6'},
-      {id:'identity', name:'Identity', icon:'id', color:'#30d158'},
-      {id:'health', name:'Health & Benefits', icon:'heart', color:'#ff375f'},
-      {id:'passes', name:'Passes', icon:'ticket', color:'#bf5af2'}
+      {id:'default', name:'Favorites', icon:'star', color:'#ff9f0a', sub:'Opens first · Pay & Express Mode'},
+      {id:'payment', name:'Cards', icon:'card', color:'#0a84ff'},
+      {id:'keys', name:'Keys', icon:'key', color:'#ff9500'},
+      {id:'business', name:'Work', icon:'briefcase', color:'#5e5ce6'},
+      {id:'identity', name:'ID', icon:'id', color:'#30d158'},
+      {id:'health', name:'Health', icon:'heart', color:'#ff375f'},
+      {id:'passes', name:'Tickets', icon:'ticket', color:'#bf5af2'}
     ],
     cards:map,
     order:['id','plat','sky','nova','terra','home','harbor','lumen','halo','ever','iris','quill1','quill2','cash','board','gym','coffee']
   };
 }
 const KEY = 'wallet-sim-v1';
-function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 1 ? s : null; } catch { return null; } }
+function load(){ try {
+  const s = JSON.parse(localStorage.getItem(KEY)); if (!s || !s.sections) return null;
+  if (s.v === 1){ // rename built-in sections to match their symbols
+    const old = {default:'Default', payment:'Payment', keys:'Keys & Home', business:'Business', identity:'Identity', health:'Health & Benefits', passes:'Passes'};
+    const fresh = seed().sections;
+    s.sections.forEach(x => { const f = fresh.find(y => y.id === x.id); if (f && old[x.id] === x.name){ x.name = f.name; x.color = f.color; if (f.sub) x.sub = f.sub; } });
+    s.v = 2;
+  }
+  return s.v === 2 ? s : null; } catch { return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 let S = load() || seed();
 
@@ -595,9 +636,33 @@ function fit(){
 const sec = id => S.sections.find(s => s.id === id);
 const visible = f => S.order.filter(id => S.cards[id] && (f === 'all' || S.cards[id].sections.includes(f)));
 const count = id => visible(id).length;
+const SEG = 36, GAP = 7;
 function renderPills(){
-  $('pills').innerHTML = S.sections.filter(s => s.visible !== false).map(s =>
-    `<button class="pill ${ui.filter === s.id ? 'on' : ''}" data-act="filter" data-id="${s.id}" aria-label="${esc(s.name)}" aria-pressed="${ui.filter === s.id}" title="${esc(s.name)}">${ic(s.icon)}</button>`).join('');
+  const bar = $('pills');
+  bar.innerHTML = '<span class="thumb nofx" aria-hidden="true"></span>' + S.sections.filter(s => s.visible !== false).map(s =>
+    `<button class="sb" data-act="filter" data-id="${s.id}" aria-label="${esc(s.name)}" title="${esc(s.name)}">${sym(s.icon)}<span class="lab">${esc(s.name)}</span></button>`).join('');
+  measurePills(); markPills(false);
+}
+function measurePills(){
+  $('pills').querySelectorAll('.sb').forEach(b => { const l = b.querySelector('.lab'); const w = Math.ceil(l.scrollWidth) + 1; b.dataset.w = w; l.style.setProperty('--w', w + 'px'); });
+}
+function markPills(anim){
+  const bar = $('pills'), th = bar.querySelector('.thumb'); if (!th) return;
+  if (!anim) bar.classList.add('nofx-all');
+  let x = 4, w = 0;
+  for (const b of bar.querySelectorAll('.sb')){
+    const on = b.dataset.id === ui.filter;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    const bw = SEG + (on ? GAP + +b.dataset.w : 0);
+    if (on){ w = bw; break; } x += bw;
+  }
+  bar.querySelectorAll('.sb').forEach(b => { const on = b.dataset.id === ui.filter; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  th.style.opacity = w ? 1 : 0;
+  if (!anim) th.classList.add('nofx');
+  th.style.width = w + 'px'; th.style.transform = `translateX(${x}px)`;
+  if (!anim){ th.offsetWidth; th.classList.remove('nofx'); bar.offsetWidth; bar.classList.remove('nofx-all'); }
+  const left = Math.max(0, x - (bar.clientWidth - w) / 2);
+  if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({left, behavior: anim ? 'smooth' : 'auto'});
 }
 function renderHead(){
   const h = $('sechead'), s = sec(ui.filter);
@@ -608,7 +673,7 @@ function renderHead(){
 }
 function setFilter(id){
   if (!sec(id) || (sec(id).visible === false && id !== 'all')) id = 'all';
-  ui.filter = id; renderPills(); renderHead(); scroller.scrollTop = 0; layoutList(true);
+  ui.filter = id; markPills(true); renderHead(); scroller.scrollTop = 0; layoutList(true);
 }
 
 /* ---------------- stack ---------------- */
@@ -931,13 +996,13 @@ function newSecBody(){
     <p class="gh">Color</p><div class="group swatches">${COLORS.map(c => `<button class="swatch ${n.color === c ? 'on' : ''}" style="background:${c}" data-act="ns-color" data-v="${c}" aria-label="Color ${c}"></button>`).join('')}</div>`;
 }
 function openNewSec(){
-  ui.newSec = ui.newSec || {name:'', icon:'star', color:'#ff9f0a'};
+  ui.newSec = ui.newSec || {name:'Travel', icon:'plane', color:'#0a84ff', auto:true};
   setSheet('New Section', newSecBody(), {right:'Add', onRight:addSection});
   bindNewSecName();
 }
 function bindNewSecName(){
   const inp = $('nsName'); if (!inp) return;
-  inp.addEventListener('input', () => { ui.newSec.name = inp.value; $('nsPrev').textContent = inp.value || 'New Section'; });
+  inp.addEventListener('input', () => { ui.newSec.name = inp.value; ui.newSec.auto = !inp.value; $('nsPrev').textContent = inp.value || 'New Section'; });
   setTimeout(() => inp.focus({preventScroll:true}), 350);
 }
 function addSection(){
@@ -956,7 +1021,7 @@ function cardBody(c, confirm = false){
   if (d.last4) rows.push(`<div class="row"><span class="grow">Card Number<div class="sub" id="cnum">•••• •••• •••• ${esc(d.last4)}</div></span><button class="pbtn gray" style="padding:6px 12px;font-size:13px" data-act="reveal">Show</button></div>`);
   if (PAYKINDS.includes(c.kind)) rows.push(`<button class="row" data-act="make-paydefault"><span class="grow">Default Card for Pay</span>${S.payCard === c.id ? ic('check', 'tint') : '<span class="sub">Set</span>'}</button>`);
   if ('express' in d) rows.push(`<div class="row"><span class="grow">Express Mode<div class="sub">${c.kind === 'id' ? 'Present at readers without unlocking' : 'Unlock without Face ID'}</div></span><label class="sw"><input type="checkbox" id="exp-${c.id}" data-chg="express" ${d.express ? 'checked' : ''} aria-label="Express Mode"><span></span></label></div>`);
-  rows.push(`<div class="row"><span class="grow">Show in Default<div class="sub">Default is where Wallet opens</div></span><label class="sw"><input type="checkbox" id="def-${c.id}" data-chg="card-default" ${c.sections.includes('default') ? 'checked' : ''} aria-label="Show in Default"><span></span></label></div>`);
+  rows.push(`<div class="row"><span class="grow">Show in Favorites<div class="sub">Favorites is where Wallet opens</div></span><label class="sw"><input type="checkbox" id="def-${c.id}" data-chg="card-default" ${c.sections.includes('default') ? 'checked' : ''} aria-label="Show in Favorites"><span></span></label></div>`);
   const secs = S.sections.filter(s => s.id !== 'all' && s.id !== 'default').map(s => `<button class="row" data-act="card-sec" data-sec="${s.id}" aria-pressed="${c.sections.includes(s.id)}">
       <span class="tile" style="background:${s.color}">${ic(s.icon)}</span><span class="grow">${esc(s.name)}</span>${c.sections.includes(s.id) ? ic('check', 'tint') : ''}</button>`).join('');
   return `<div class="preview">${faceHTML(c)}</div>
@@ -1117,7 +1182,7 @@ screen.addEventListener('click', e => {
       if (S.home === s.id) S.home = 'default'; if (ui.filter === s.id) setFilter('all');
       save(); renderPills(); openSections(); toast(`${s.name} deleted`, 'trash'); break; }
     case 'sec-new': ui.newSec = null; openNewSec(); break;
-    case 'ns-icon': ui.newSec.icon = t.dataset.v; setSheet('New Section', newSecBody(), {right:'Add', onRight:addSection}); bindNewSecName(); break;
+    case 'ns-icon': ui.newSec.icon = t.dataset.v; if (ui.newSec.auto || !ui.newSec.name) { ui.newSec.name = SYMNAME[t.dataset.v] || ''; ui.newSec.auto = true; } setSheet('New Section', newSecBody(), {right:'Add', onRight:addSection}); bindNewSecName(); break;
     case 'ns-color': ui.newSec.color = t.dataset.v; setSheet('New Section', newSecBody(), {right:'Add', onRight:addSection}); bindNewSecName(); break;
     /* card sheet */
     case 'card-sec': {
@@ -1154,7 +1219,7 @@ screen.addEventListener('change', e => {
       if (!t.checked && ui.filter === s.id) setFilter('all');
       save(); renderPills(); openSections(); break; }
     case 'express': c.data.express = t.checked; save(); renderPanel(); toast(`Express Mode ${t.checked ? 'on' : 'off'}`, 'nfc'); break;
-    case 'card-default': c.sections = t.checked ? [...c.sections, 'default'] : c.sections.filter(x => x !== 'default'); save(); renderHead(); toast(t.checked ? 'Added to Default' : 'Removed from Default', 'star'); break;
+    case 'card-default': c.sections = t.checked ? [...c.sections, 'default'] : c.sections.filter(x => x !== 'default'); save(); renderHead(); toast(t.checked ? 'Added to Favorites' : 'Removed from Favorites', 'star'); break;
   }
 });
 addEventListener('keydown', e => {
@@ -1171,6 +1236,7 @@ document.querySelector('[data-act="pay-close"]').innerHTML = ic('x');
 cashArt(); fit(); clock(); setInterval(clock, 15000);
 if (sec(ui.filter) && sec(ui.filter).visible === false) ui.filter = 'all';
 renderPills(); renderHead(); layoutList(true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measurePills(); markPills(false); });
 let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { fit(); layout(); }, 60); });
 })();
 </script>
