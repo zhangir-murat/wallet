@@ -260,26 +260,24 @@ struct WalletHome: View {
     /// `-WalletAutoplay` drives a scripted run of every transition for simulator recordings in CI.
     private func runAutoplayIfRequested() async {
         guard ProcessInfo.processInfo.arguments.contains("-WalletAutoplay") else { return }
+        setvbuf(stdout, nil, _IOLBF, 0)   // line-buffer so CI captures the log even if the app is killed
         func pause(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+        func mark(_ label: String) { print(String(format: "AUTOPLAY_T %.3f %@", Date().timeIntervalSince1970, label)) }
         let speed = ProcessInfo.processInfo.arguments.contains("-WalletSlowMotion") ? 0.25 : 1
         coordinator.tuning.playbackSpeed = speed
         let wait = 1 / speed
-        await pause(2)
-        print("AUTOPLAY payment open")
-        coordinator.scriptedSelection = "halo"; await pause(1.4 * wait)
-        print("AUTOPLAY payment close")
-        coordinator.close(reduceMotion: false); await pause(1.4 * wait)
+        await pause(2.5)
+        mark("payment-open"); coordinator.scriptedSelection = "halo"; await pause(1.4 * wait)
+        mark("payment-close"); coordinator.close(reduceMotion: false); await pause(1.4 * wait)
         withAnimation(.snappy(duration: 0.25)) { selection = "passes" }; await pause(1.5)
-        print("AUTOPLAY pass open")
-        coordinator.scriptedSelection = "board"; await pause(1.4 * wait)
-        print("AUTOPLAY pass close")
-        coordinator.close(reduceMotion: false); await pause(1.4 * wait)
-        print("AUTOPLAY interrupt: open, close mid-flight, reopen mid-close")
-        coordinator.scriptedSelection = "coffee"; await pause(0.15 * wait)
+        mark("pass-open"); coordinator.scriptedSelection = "board"; await pause(1.4 * wait)
+        mark("pass-close"); coordinator.close(reduceMotion: false); await pause(1.4 * wait)
+        // Interruptions: open, close mid-flight, reopen mid-close, then close normally.
+        mark("interrupt"); coordinator.scriptedSelection = "coffee"; await pause(0.15 * wait)
         coordinator.close(reduceMotion: false); await pause(0.12 * wait)
         coordinator.scriptedSelection = "coffee"; await pause(1.4 * wait)
-        coordinator.close(reduceMotion: false); await pause(1.4 * wait)
-        print("AUTOPLAY state \(coordinator.state == .collapsed ? "collapsed" : "NOT collapsed") progress \(coordinator.progress)")
+        mark("interrupt-close"); coordinator.close(reduceMotion: false); await pause(1.4 * wait)
+        print("AUTOPLAY final state \(coordinator.state == .collapsed ? "collapsed" : "NOT collapsed"), progress \(coordinator.progress), drag \(coordinator.dragOffset)")
         print("AUTOPLAY done")
     }
     #endif

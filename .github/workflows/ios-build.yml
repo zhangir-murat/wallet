@@ -49,6 +49,7 @@ jobs:
             xcrun simctl terminate "$UDID" com.orangetoweranalytics.walletprototype 2>/dev/null || true
             xcrun simctl io "$UDID" recordVideo --codec=h264 --force "demo/transitions-$MODE.mp4" &
             REC=$!
+            python3 -c 'import time; print(time.time())' > "demo/start-$MODE.txt"
             sleep 2
             xcrun simctl launch --terminate-running-process --stdout="$PWD/demo/log-$MODE.txt" --stderr="$PWD/demo/err-$MODE.txt" \
               "$UDID" com.orangetoweranalytics.walletprototype $ARGS
@@ -60,6 +61,30 @@ jobs:
           done
           echo "---- transition log (normal speed) ----"
           cat demo/log-normal.txt || true
+          echo "---- transition log (0.25x) ----"
+          cat demo/log-slow.txt || true
+      - name: Cut frame-by-frame contact sheets for each transition
+        run: |
+          brew install --quiet ffmpeg >/dev/null 2>&1 || brew install ffmpeg
+          python3 - <<'PY'
+          import base64, re, subprocess
+          # (mode, seconds captured per event, frames per second, tile columns x rows)
+          for mode, span, fps, tile in (("normal", 0.8, 30, "8x3"), ("slow", 2.7, 10, "9x3")):
+              start = float(open(f"demo/start-{mode}.txt").read())
+              for line in open(f"demo/log-{mode}.txt"):
+                  m = re.match(r"AUTOPLAY_T ([\d.]+) (\S+)", line)
+                  if not m:
+                      continue
+                  offset = max(0.0, float(m.group(1)) - start - 0.05)
+                  out = f"demo/sheet-{mode}-{m.group(2)}.jpg"
+                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{offset:.3f}", "-i", f"demo/transitions-{mode}.mp4",
+                                  "-t", str(span), "-vf", f"fps={fps},scale=150:-1,tile={tile}", "-frames:v", "1", "-q:v", "7", out], check=True)
+                  data = base64.b64encode(open(out, "rb").read()).decode()
+                  print(f"SHEET_BEGIN {mode}-{m.group(2)} offset={offset:.3f}")
+                  for i in range(0, len(data), 120):
+                      print(data[i:i + 120])
+                  print("SHEET_END")
+          PY
       - name: Upload the recordings
         if: always()
         uses: actions/upload-artifact@v4
