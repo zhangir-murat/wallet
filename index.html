@@ -80,7 +80,7 @@ body.bare .island.show{opacity:1;width:300px;margin-left:-150px}
 .app{position:absolute;inset:54px 0 0 0;z-index:1}
 .scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 14px 60px;scrollbar-width:none;overscroll-behavior:contain}
 .scroller::-webkit-scrollbar{display:none}
-.hdr{display:flex;align-items:center;gap:10px;padding:6px 0 0;transition:opacity .3s}
+.hdr{display:flex;align-items:center;gap:10px;padding:6px 0 0;transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.25,1)}
 .hdr h1{flex:1;margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em}
 .cbtn{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .cbtn .ic{width:18px;height:18px}
@@ -116,8 +116,8 @@ body.bare .island.show{opacity:1;width:300px;margin-left:-150px}
 
 /* cards */
 .card{position:absolute;left:0;right:0;top:0;border-radius:13px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);
-  transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .35s ease;will-change:transform;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.card.lifted{transition:none;box-shadow:0 18px 40px rgba(0,0,0,.35);z-index:999!important}
+  transition:opacity .3s ease;will-change:transform;backface-visibility:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card.lifted{box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:999!important}
 .card.nofx{transition:none}
 .face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:15px 18px 14px;color:#fff;overflow:hidden}
 .f-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:20px;position:relative;z-index:1}
@@ -205,10 +205,12 @@ body.bare .island.show{opacity:1;width:300px;margin-left:-150px}
 .dbar .done{color:var(--tint);font-size:17px;font-weight:600;padding:8px 4px}
 .app.detail .dbar{opacity:1;pointer-events:auto;transition-delay:.15s}
 .app.detail .hdr,.app.detail .pills,.app.detail .sechead,.app.detail .editlink{opacity:0;pointer-events:none}
+.app.detail .hdr,.app.detail .pills{transform:translateY(-8px)}
+.pills{transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.25,1)}
 .app.detail .scroller{overflow:hidden}
-.dpanel{position:absolute;left:0;right:0;bottom:104px;overflow-y:auto;padding:0 14px 24px;opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.25,1);z-index:4;scrollbar-width:none;overscroll-behavior:contain}
+.dpanel{position:absolute;left:0;right:0;bottom:0;overflow-y:auto;padding:0 14px 40px;opacity:0;transform:translateY(36px) scale(.98);filter:blur(10px);pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.4,0,.6,1),filter .2s;z-index:4;scrollbar-width:none;overscroll-behavior:contain}
 .dpanel::-webkit-scrollbar{display:none}
-.app.detail .dpanel{opacity:1;transform:none;pointer-events:auto;transition-delay:.12s}
+.app.detail .dpanel{opacity:1;transform:none;filter:blur(0);pointer-events:auto;transition:opacity .45s .12s,transform .6s .08s cubic-bezier(.2,.9,.25,1),filter .45s .12s}
 .gh{margin:20px 4px 7px;font-size:13px;font-weight:600;color:var(--fg2);text-transform:uppercase;letter-spacing:.03em}
 .gh.big{text-transform:none;letter-spacing:-.01em;font-size:20px;color:var(--fg);font-weight:700;margin:22px 2px 8px}
 .gnote{margin:7px 16px 0;font-size:12.5px;color:var(--fg2);line-height:1.4}
@@ -375,7 +377,7 @@ body.bare .pay-x{top:14px}
             <button class="editlink" data-act="edit-sections">Edit Sections</button>
           </div>
           <div class="dbar">
-            <button class="done" data-act="close-detail">Done</button>
+            <button class="cbtn" data-act="close-detail" aria-label="Close card"></button>
             <button class="cbtn" data-act="card-more" aria-label="Card details"></button>
           </div>
           <div class="dpanel" id="dpanel"></div>
@@ -402,7 +404,7 @@ body.bare .pay-x{top:14px}
     <p>A working prototype of the symbol-pill sections design. Everything below works inside the phone.</p>
     <ul>
       <li><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span><b>Section bar</b> filter sections; the selected one slides open to show its name. Wallet opens on Favorites.</span></li>
-      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg><span><b>Tap a card</b> to open it. Swipe it down or tap the stack to go back.</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg><span><b>Tap a card</b> to open it. Swipe it down or tap × to go back. Pull down at the top to spread the stack.</span></li>
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M7 15a7 7 0 0 1 0-6M10.5 17a11 11 0 0 1 0-10M14 19a15 15 0 0 1 0-14"/></svg><span><b>Double-click the side button</b> to pay with your default card, then simulate a reader tap.</span></li>
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg><span><b>Press and hold</b> a card, then drag to reorder.</span></li>
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span><b>+</b> adds a card, key, pass or ID. <b>···</b> opens Edit Sections.</span></li>
@@ -720,50 +722,128 @@ function cardEl(c){
 function refreshFace(id){ const c = S.cards[id], el = els.get(id); if (c && el) el.innerHTML = faceHTML(c); }
 const cw = () => stack.clientWidth || 365;
 const ch = c => Math.round(cw() / (c.ratio || 1.586));
-const tf = (el, y, s = 1) => el.style.transform = `translate3d(0,${y}px,0) scale(${s})`;
-
-function layoutList(enter = false){
-  const ids = visible(ui.filter);
-  for (const [id, el] of els) if (!ids.includes(id)){ el.hidden = true; }
-  let y = 0;
-  const empty = stack.querySelector('.empty'); if (empty) empty.remove();
-  ids.forEach((id, i) => {
-    const c = S.cards[id], el = cardEl(c), h = ch(c);
-    el.hidden = false; el.style.height = h + 'px'; el.style.zIndex = i + 1; el.style.opacity = 1;
-    if (enter){
-      el.classList.add('nofx'); el.style.opacity = 0; tf(el, y + 50); el.offsetHeight;
-      el.classList.remove('nofx'); el.style.transitionDelay = (i * 22) + 'ms'; el.style.opacity = 1;
+/* ---------------- spring engine ----------------
+   Every card has its own damped spring (position + scale). Targets can be retargeted mid-flight
+   without jumps, staggered with a delay, and the overscroll "pull" is a spring too. */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPRING = {list:{k:250, c:27}, open:{k:230, c:26}, close:{k:200, c:21}, snap:{k:520, c:44}, pull:{k:260, c:24}};
+const SP = new Map();
+const PULL = {y:0, v:0, ty:0, s:1, vs:0, ts:1, at:0, k:SPRING.pull.k, c:SPRING.pull.c};
+function go(id, ty, ts = 1, {delay = 0, cfg = SPRING.list, jump = false, v = null} = {}){
+  let s = SP.get(id);
+  if (!s){ s = {y:ty, v:0, ty, s:ts, vs:0, ts, at:0, k:cfg.k, c:cfg.c}; SP.set(id, s); jump = true; }
+  s.ty = ty; s.ts = ts; s.k = cfg.k; s.c = cfg.c; s.at = performance.now() + (RM ? 0 : delay);
+  if (jump || RM){ s.y = ty; s.v = 0; s.s = ts; s.vs = 0; }
+  if (v !== null) s.v = v;
+  kick();
+}
+let raf = 0, lastT = 0;
+function kick(){ if (!raf){ lastT = performance.now(); raf = requestAnimationFrame(step); } else paintSoon = true; }
+let paintSoon = false;
+function integrate(s, now, dt){
+  if (now < s.at) return true;
+  const n = 4, h = dt / n;
+  for (let i = 0; i < n; i++){
+    s.v += (-s.k * (s.y - s.ty) - s.c * s.v) * h; s.y += s.v * h;
+    s.vs += (-s.k * (s.s - s.ts) - s.c * s.vs) * h; s.s += s.vs * h;
+  }
+  if (Math.abs(s.y - s.ty) < .04 && Math.abs(s.v) < .04 && Math.abs(s.s - s.ts) < .0004 && Math.abs(s.vs) < .002){ s.y = s.ty; s.v = 0; s.s = s.ts; s.vs = 0; return false; }
+  return true;
+}
+function step(now){
+  raf = 0; const dt = Math.min(.034, Math.max(.001, (now - lastT) / 1000)); lastT = now;
+  let busy = integrate(PULL, now, dt);
+  for (const s of SP.values()) if (integrate(s, now, dt)) busy = true;
+  paint();
+  if (busy){ raf = requestAnimationFrame(step); }
+}
+function paint(){
+  const list = !ui.detail, st = scroller.scrollTop, line = st - stack.offsetTop + 4;
+  const pull = Math.max(PULL.y, -st);            // iOS rubber-band (negative scrollTop) or our own pull
+  for (const [id, el] of els){
+    if (el.hidden) continue;
+    const s = SP.get(id); if (!s) continue;
+    let y = s.y, sc = s.s;
+    if (list && !(ui.drag && ui.drag.id === id)){
+      const i = ui.idx.get(id) || 0;
+      y += pull * (.3 + i * .2);                   // accordion: gaps open wider further down the stack
+      if (y < line && st > 0){ const over = line - y; y = line + Math.min(6, over * .02); sc *= Math.max(.92, 1 - over / 2400); }  // cards stack up under the top edge
     }
-    tf(el, y);
+    el.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
+  }
+}
+scroller.addEventListener('scroll', () => { if (!ui.detail) paint(); }, {passive:true});
+
+const tf = (el, y, s = 1) => go(el.dataset.id, y, s, {jump:true});
+ui.idx = new Map();
+
+function layoutList(enter = false, mode = 'list'){
+  const ids = visible(ui.filter);
+  ui.idx = new Map(ids.map((x, i) => [x, i]));
+  // cards leaving this section fade and drop away instead of vanishing
+  for (const [id, el] of els) if (!ids.includes(id) && !el.hidden){
+    const s = SP.get(id), tok = (el.dataset.tok = Math.random());
+    el.style.opacity = 0; if (s) go(id, s.y + 60, .97, {cfg:SPRING.list});
+    setTimeout(() => { if (el.dataset.tok == tok && !ui.idx.has(id)) el.hidden = true; }, 260);
+  }
+  const empty = stack.querySelector('.empty'); if (empty) empty.remove();
+  let y = 0, k = 0;
+  ids.forEach((id, i) => {
+    const c = S.cards[id], el = cardEl(c), h = ch(c), wasShown = !el.hidden && el.style.opacity !== '0';
+    el.dataset.tok = ''; el.hidden = false; el.style.height = h + 'px'; el.style.zIndex = i + 1;
+    if (enter && !wasShown){
+      el.classList.add('nofx'); el.style.opacity = 0; go(id, y + 70 + i * 6, .97, {jump:true}); el.offsetHeight; el.classList.remove('nofx');
+      el.style.opacity = 1; go(id, y, 1, {delay:i * 26, cfg:SPRING.list});
+    } else if (mode === 'close'){
+      el.style.opacity = 1;
+      go(id, y, 1, {delay:id === ui.lastDetail ? 0 : 30 + (k++) * 24, cfg:SPRING.close});
+    } else { el.style.opacity = 1; go(id, y, 1, {delay:enter ? i * 14 : 0, cfg:SPRING.list}); }
     y += i === ids.length - 1 ? h : PEEK;
   });
-  if (enter) setTimeout(() => ids.forEach(id => { const el = els.get(id); if (el) el.style.transitionDelay = ''; }), 700);
   if (!ids.length){
     stack.insertAdjacentHTML('beforeend', `<div class="empty"><b>No cards here yet</b>Open any card, tap ··· and add it to this section.</div>`);
     stack.style.height = 'auto';
   } else stack.style.height = y + 'px';
 }
+const DETAIL_TOP = 56;
 function layoutDetail(){
   const id = ui.detail, ids = visible(ui.filter).filter(x => x !== id);
   if (!S.cards[id]) return;
-  const appH = app.clientHeight, base = scroller.scrollTop - stack.offsetTop, T = 56;
-  const sel = els.get(id), h = ch(S.cards[id]);
-  sel.hidden = false; sel.style.zIndex = 500; sel.style.opacity = 1; tf(sel, base + T);
+  const appH = app.clientHeight, base = scroller.scrollTop - stack.offsetTop, h = ch(S.cards[id]);
+  const sel = els.get(id); sel.hidden = false; sel.style.zIndex = 500; sel.style.opacity = 1;
+  go(id, base + DETAIL_TOP, 1, {cfg:SPRING.open});
+  // the rest of the stack slides down off the screen, nearest cards first
+  const selIdx = visible(ui.filter).indexOf(id);
   ids.forEach((x, k) => {
     const el = els.get(x); if (!el) return;
-    const kk = Math.min(k, 3);
-    el.style.zIndex = 400 + k; el.style.opacity = k > 3 ? 0 : 1;
-    tf(el, base + appH - 92 + kk * 9, .9 + kk * .02);
+    el.style.zIndex = 400 + k;
+    const dist = Math.abs(visible(ui.filter).indexOf(x) - selIdx);
+    go(x, base + appH + 30 + k * 10, .96, {delay:Math.min(dist, 8) * 16, cfg:SPRING.open});
   });
-  dpanel.style.top = (T + h + 16) + 'px';
+  dpanel.style.top = (DETAIL_TOP + h + 16) + 'px';
 }
 function layout(){ ui.detail ? layoutDetail() : layoutList(); }
+
+/* overscroll pull (desktop wheel + touch) — iOS rubber-band is read from scrollTop in paint() */
+const rubber = d => 220 * (1 - 1 / (d * .55 / 220 + 1));
+scroller.addEventListener('wheel', e => {
+  if (ui.detail || ui.drag || scroller.scrollTop > 0 || e.deltaY >= 0) return;
+  PULL.y = Math.min(150, PULL.y + -e.deltaY * .22 * (1 - PULL.y / 170)); PULL.ty = 0; PULL.v = 0; PULL.at = performance.now() + 110; kick();
+}, {passive:true});
+let tPull = null;
+scroller.addEventListener('touchstart', e => { tPull = (!ui.detail && scroller.scrollTop <= 0) ? {y:e.touches[0].clientY, on:false} : null; }, {passive:true});
+scroller.addEventListener('touchmove', e => {
+  if (!tPull || ui.drag || ui.press) return;
+  const dy = (e.touches[0].clientY - tPull.y) / ui.scale;
+  if (dy > 4 && scroller.scrollTop <= 0){ tPull.on = true; e.preventDefault(); PULL.y = rubber(dy); PULL.ty = PULL.y; PULL.v = 0; PULL.at = 0; kick(); }
+}, {passive:false});
+scroller.addEventListener('touchend', () => { if (tPull && tPull.on){ PULL.ty = 0; PULL.at = 0; kick(); } tPull = null; });
 
 /* ---------------- interactions on cards ---------------- */
 function onDown(e, id){
   if (e.button > 0) return;
   if (ui.detail){
-    if (id === ui.detail) ui.swipe = {y:e.clientY, dy:0, moved:false};
+    if (id === ui.detail) ui.swipe = {y:e.clientY, dy:0, moved:false, t:performance.now(), vel:0, base:scroller.scrollTop - stack.offsetTop + DETAIL_TOP};
     return;
   }
   const start = {x:e.clientX, y:e.clientY};
@@ -773,8 +853,8 @@ function beginDrag(id, start){
   ui.press = null;
   const ids = visible(ui.filter); if (ids.length < 2) return;
   const el = els.get(id);
-  ui.drag = {id, ids:[...ids], startY:start.y, origY:ids.indexOf(id) * PEEK, idx:ids.indexOf(id)};
-  el.classList.add('lifted'); tf(el, ui.drag.origY, 1.03);
+  ui.drag = {id, ids:[...ids], startY:start.y, startTop:scroller.scrollTop, origY:ids.indexOf(id) * PEEK, idx:ids.indexOf(id)};
+  el.classList.add('lifted'); go(id, ui.drag.origY, 1.04, {cfg:SPRING.snap});
   try { navigator.vibrate && navigator.vibrate(8); } catch {}
   ui.suppress = true;
 }
@@ -783,21 +863,24 @@ addEventListener('pointermove', e => {
     if (Math.hypot(e.clientX - ui.press.start.x, e.clientY - ui.press.start.y) > 8){ clearTimeout(ui.press.timer); ui.press = null; }
   }
   if (ui.drag){
-    const d = ui.drag, dy = (e.clientY - d.startY) / ui.scale, y = d.origY + dy;
-    tf(els.get(d.id), y, 1.03);
+    const d = ui.drag, dy = (e.clientY - d.startY) / ui.scale + (scroller.scrollTop - d.startTop), y = d.origY + dy;
+    go(d.id, y, 1.04, {jump:true});
     const ni = Math.max(0, Math.min(d.ids.length - 1, Math.round(y / PEEK)));
     if (ni !== d.idx){
       d.ids.splice(d.idx, 1); d.ids.splice(ni, 0, d.id); d.idx = ni;
-      d.ids.forEach((x, i) => { if (x !== d.id){ const el = els.get(x); el.style.zIndex = i + 1; tf(el, i * PEEK); } });
+      ui.idx = new Map(d.ids.map((x, i) => [x, i]));
+      d.ids.forEach((x, i) => { if (x !== d.id){ els.get(x).style.zIndex = i + 1; go(x, i * PEEK, 1, {cfg:SPRING.snap}); } });
     }
-    // auto-scroll near edges
     const r = scroller.getBoundingClientRect();
     if (e.clientY < r.top + 60) scroller.scrollTop -= 8; else if (e.clientY > r.bottom - 60) scroller.scrollTop += 8;
   }
   if (ui.swipe){
-    const dy = (e.clientY - ui.swipe.y) / ui.scale; ui.swipe.dy = dy;
+    const now = performance.now(), dy = (e.clientY - ui.swipe.y) / ui.scale;
+    ui.swipe.vel = (dy - ui.swipe.dy) / Math.max(.008, (now - ui.swipe.t) / 1000); ui.swipe.t = now; ui.swipe.dy = dy;
     if (Math.abs(dy) > 6) ui.swipe.moved = true;
-    if (dy > 0){ const el = els.get(ui.detail); el.classList.add('nofx'); tf(el, scroller.scrollTop - stack.offsetTop + 56 + dy * .9); dpanel.style.opacity = Math.max(0, 1 - dy / 160); }
+    const d = dy > 0 ? dy : -rubber(-dy) * .4;
+    go(ui.detail, ui.swipe.base + d, 1 - Math.max(0, dy) / 2200, {jump:true});
+    dpanel.style.opacity = Math.max(0, 1 - Math.max(0, dy) / 160);
   }
 });
 function endPointer(){
@@ -812,9 +895,10 @@ function endPointer(){
   }
   if (ui.swipe){
     const s = ui.swipe; ui.swipe = null;
-    const el = els.get(ui.detail); if (el) el.classList.remove('nofx');
     dpanel.style.opacity = '';
-    if (s.dy > 90) closeDetail(); else if (s.moved) layoutDetail();
+    const sp = SP.get(ui.detail); if (sp) sp.v = s.vel;
+    if (s.dy > 110 || (s.dy > 30 && s.vel > 700)) closeDetail();
+    else if (s.moved) go(ui.detail, s.base, 1, {cfg:SPRING.open, v:s.vel});
     if (s.moved){ ui.suppress = true; setTimeout(() => ui.suppress = false, 50); }
   }
 }
@@ -829,11 +913,12 @@ function onCardClick(e, id){
   openDetail(id);
 }
 function openDetail(id){
+  PULL.y = 0; PULL.ty = 0;
   ui.detail = id; renderPanel(); app.classList.add('detail'); layoutDetail(); dpanel.scrollTop = 0;
 }
 function closeDetail(){
   if (!ui.detail) return;
-  ui.detail = null; app.classList.remove('detail'); layoutList();
+  ui.lastDetail = ui.detail; ui.detail = null; app.classList.remove('detail'); layoutList(false, 'close');
 }
 
 /* ---------------- detail panels ---------------- */
@@ -1206,7 +1291,7 @@ screen.addEventListener('click', e => {
       const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       r.dataset.theme = dark ? 'light' : 'dark'; closeSheet(); break; }
     case 'reset': setSheet('Reset Demo Data', `<div class="group" style="margin-top:8px"><div class="confirm"><b>Reset everything?</b>Cards, sections, order and balances go back to the original demo.<div class="btns"><button class="pbtn gray" data-act="sheet-close">Cancel</button><button class="pbtn red" data-act="reset-yes">Reset</button></div></div></div>`); break;
-    case 'reset-yes': S = seed(); save(); for (const el of els.values()) el.remove(); els.clear(); closeSheet(); closeDetail(); setFilter(S.home); toast('Demo data restored', 'check'); break;
+    case 'reset-yes': S = seed(); save(); for (const el of els.values()) el.remove(); els.clear(); SP.clear(); closeSheet(); closeDetail(); setFilter(S.home); toast('Demo data restored', 'check'); break;
     case 'pay': if (c) openPay(c.id); break;
     case 'present': if (c) openPay(c.id, 'id'); break;
     case 'pay-close': closePay(); break;
@@ -1263,7 +1348,7 @@ screen.addEventListener('click', e => {
       setTimeout(() => {
         delete S.cards[id]; S.order = S.order.filter(x => x !== id);
         if (S.payCard === id) S.payCard = payable()[0] || null;
-        const el = els.get(id); if (el){ el.style.opacity = 0; setTimeout(() => el.remove(), 350); els.delete(id); }
+        const el = els.get(id); if (el){ el.style.opacity = 0; setTimeout(() => el.remove(), 350); els.delete(id); SP.delete(id); }
         save(); renderHead(); layoutList(); toast(`${nm} removed`, 'trash');
       }, 380); break; }
     /* add */
@@ -1307,6 +1392,7 @@ document.querySelector('[data-act="add"]').innerHTML = ic('plus');
 document.querySelector('.hdr [data-act="menu"]').innerHTML = ic('more');
 document.querySelector('[data-act="card-more"]').innerHTML = ic('more');
 document.querySelector('[data-act="pay-close"]').innerHTML = ic('x');
+document.querySelector('.dbar [data-act="close-detail"]').innerHTML = ic('x');
 cashArt(); fit(); clock(); setInterval(clock, 15000);
 if (sec(ui.filter) && sec(ui.filter).visible === false) ui.filter = 'all';
 renderPills(); renderHead(); layoutList(true);
