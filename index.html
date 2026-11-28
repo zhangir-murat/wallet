@@ -116,7 +116,7 @@ body.bare .island.show{opacity:1;width:300px;margin-left:-150px}
 
 /* cards */
 .card{position:absolute;left:0;right:0;top:0;border-radius:13px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);
-  transition:opacity .3s ease;will-change:transform;backface-visibility:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  transition:opacity .2s ease;will-change:transform;backface-visibility:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .card.lifted{box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:999!important}
 .card.nofx{transition:none}
 .face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:15px 18px 14px;color:#fff;overflow:hidden}
@@ -699,7 +699,15 @@ function renderHead(){
 }
 function setFilter(id){
   if (!sec(id) || (sec(id).visible === false && id !== 'all')) id = 'all';
-  ui.filter = id; markPills(true); renderHead(); scroller.scrollTop = 0; layoutList(true);
+  ui.filter = id; markPills(true); renderHead();
+  // Each section loads its own gallery: the current cards drop away together, then the new set deals in fresh.
+  const tok = ui.ftok = (ui.ftok || 0) + 1;
+  for (const [cid, el] of els) if (!el.hidden){ el.dataset.tok = ''; el.style.opacity = 0; const sp = SP.get(cid); if (sp) go(cid, sp.y + 36, .97, {cfg:SPRING.snap}); }
+  setTimeout(() => {
+    if (ui.ftok !== tok) return;
+    for (const el of els.values()) el.hidden = true;
+    scroller.scrollTop = 0; layoutList(true);
+  }, RM ? 0 : 170);
 }
 
 /* ---------------- stack ---------------- */
