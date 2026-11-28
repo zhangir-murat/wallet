@@ -16,10 +16,59 @@ struct WalletItemDetail: View {
 
     let store: WalletStore
     let itemID: String
+    /// Embedded under an expanded card: no card face, no outer scroll view or navigation chrome.
+    let embedded: Bool
+    private let settingsRequest: Binding<Bool>?
+    private let onRemoved: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var sheet: Sheet?
 
+    init(store: WalletStore, itemID: String, embedded: Bool = false,
+         settingsRequest: Binding<Bool>? = nil, onRemoved: (() -> Void)? = nil) {
+        self.store = store
+        self.itemID = itemID
+        self.embedded = embedded
+        self.settingsRequest = settingsRequest
+        self.onRemoved = onRemoved
+    }
+
     var body: some View {
+        if embedded { embeddedBody } else { screenBody }
+    }
+
+    private var embeddedBody: some View {
+        Group {
+            if let item = store.item(itemID) {
+                VStack(alignment: .leading, spacing: 15) {
+                    details(for: item)
+                }
+                .frame(maxWidth: 570, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .sheet(item: $sheet) { sheet in sheetContent(sheet) }
+        .onChange(of: settingsRequest?.wrappedValue ?? false) { _, requested in
+            guard requested else { return }
+            sheet = .settings
+            settingsRequest?.wrappedValue = false
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .settings:
+            ItemSettings(store: store, itemID: itemID) {
+                if let onRemoved { onRemoved() } else { dismiss() }
+            }
+        case .reader:
+            ReaderSheet(store: store, initialItemID: itemID, isIdentity: store.item(itemID)?.kind == .identity)
+        case let .cash(action):
+            CashSheet(store: store, itemID: itemID, action: action)
+        }
+    }
+
+    private var screenBody: some View {
         Group {
             if let item = store.item(itemID) {
                 ScrollView {
@@ -37,16 +86,7 @@ struct WalletItemDetail: View {
                             .labelStyle(.iconOnly)
                     }
                 }
-                .sheet(item: $sheet) { sheet in
-                    switch sheet {
-                    case .settings:
-                        ItemSettings(store: store, itemID: itemID) { dismiss() }
-                    case .reader:
-                        ReaderSheet(store: store, initialItemID: itemID, isIdentity: item.kind == .identity)
-                    case let .cash(action):
-                        CashSheet(store: store, itemID: itemID, action: action)
-                    }
-                }
+                .sheet(item: $sheet) { sheet in sheetContent(sheet) }
             }
         }
         .background(Color.walletPaper.ignoresSafeArea())
@@ -66,13 +106,13 @@ struct WalletItemDetail: View {
             if let identity = item.identity { identityDetails(identity) }
         case .boarding:
             if let flight = item.flight { flightDetails(flight) }
-            DemoCode(item: item)
+            if !embedded { DemoCode(item: item) }
         case .membership:
             WalletPanel { WalletField(title: "Check-ins this month", value: "\(item.checkIns)") }
             WalletButton(title: "Simulate check-in", icon: "checkmark.circle") {
                 store.editItem(item.id) { $0.checkIns += 1 }
             }
-            DemoCode(item: item)
+            if !embedded { DemoCode(item: item) }
         case .rewards:
             WalletPanel {
                 VStack(alignment: .leading, spacing: 10) {
@@ -99,9 +139,9 @@ struct WalletItemDetail: View {
                 }
                 .disabled(item.rewards == 0)
             }
-            DemoCode(item: item)
+            if !embedded { DemoCode(item: item) }
         case .pass:
-            DemoCode(item: item)
+            if !embedded { DemoCode(item: item) }
         }
     }
 

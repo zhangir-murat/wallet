@@ -16,6 +16,11 @@
         AA1000000000000000000008 /* WalletPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000008; };
         AA1000000000000000000009 /* WalletEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000009; };
         AA100000000000000000000A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA200000000000000000000A; };
+        AA1000000000000000000100 /* WalletMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000100; };
+        AA1000000000000000000101 /* WalletTransitionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000101; };
+        AA1000000000000000000102 /* WalletCardStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000102; };
+        AA1000000000000000000103 /* WalletExpandedChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000103; };
+        AA1000000000000000000104 /* WalletAnimationInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000000000000104; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +35,11 @@
         AA2000000000000000000009 /* WalletEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletEditors.swift; sourceTree = "<group>"; };
         AA200000000000000000000A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
         AA200000000000000000000B /* WalletPrototype.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WalletPrototype.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        AA2000000000000000000100 /* WalletMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletMotion.swift; sourceTree = "<group>"; };
+        AA2000000000000000000101 /* WalletTransitionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletTransitionCoordinator.swift; sourceTree = "<group>"; };
+        AA2000000000000000000102 /* WalletCardStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCardStack.swift; sourceTree = "<group>"; };
+        AA2000000000000000000103 /* WalletExpandedChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletExpandedChrome.swift; sourceTree = "<group>"; };
+        AA2000000000000000000104 /* WalletAnimationInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletAnimationInspector.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,6 +72,11 @@
                 AA2000000000000000000007 /* WalletItemDetail.swift */,
                 AA2000000000000000000008 /* WalletPresentation.swift */,
                 AA2000000000000000000009 /* WalletEditors.swift */,
+                AA2000000000000000000100 /* WalletMotion.swift */,
+                AA2000000000000000000101 /* WalletTransitionCoordinator.swift */,
+                AA2000000000000000000102 /* WalletCardStack.swift */,
+                AA2000000000000000000103 /* WalletExpandedChrome.swift */,
+                AA2000000000000000000104 /* WalletAnimationInspector.swift */,
                 AA200000000000000000000A /* Assets.xcassets */,
             );
             path = WalletPrototype;
@@ -137,6 +152,11 @@
                 AA1000000000000000000007,
                 AA1000000000000000000008,
                 AA1000000000000000000009,
+                AA1000000000000000000100,
+                AA1000000000000000000101,
+                AA1000000000000000000102,
+                AA1000000000000000000103,
+                AA1000000000000000000104,
             );
             runOnlyForDeploymentPostprocessing = 0;
         };

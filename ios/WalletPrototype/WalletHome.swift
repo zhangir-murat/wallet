@@ -12,30 +12,78 @@ struct WalletHome: View {
     @State private var selection: String?
     @State private var sheet: Sheet?
     @State private var confirmReset = false
+    @State private var coordinator = WalletTransitionCoordinator()
+    @State private var metrics = WalletScreenMetrics()
+    @State private var restingContentTop: CGFloat?
+    @State private var scrollOffset = ScrollOffsetBox()
+    #if DEBUG
+    @State private var showInspector = false
+    #endif
 
     private var currentSection: WalletSection {
         store.visibleSections.first { $0.id == (selection ?? store.state.home) } ?? .all
     }
 
+    /// Header, section bar and section title fade out together as the card controls fade in.
+    private var chromeFade: Double { 1 - Double(min(1, max(0, coordinator.chrome))) }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    masthead
-                        .padding(.horizontal, 20)
-                    sectionBar
-                    inventory
-                        .padding(.horizontal, 20)
+            GeometryReader { root in
+                ZStack(alignment: .top) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 22) {
+                            Group {
+                                masthead
+                                    .padding(.horizontal, 20)
+                                sectionBar
+                            }
+                            .opacity(chromeFade)
+                            .offset(y: -WalletMotion.toolbarOffset * (1 - chromeFade))
+                            .allowsHitTesting(!coordinator.isEngaged)
+                            inventory
+                                .zIndex(1)   // cards travel over the header while it fades
+                        }
+                        .frame(maxWidth: 610)
+                        .padding(.top, 12)
+                        .padding(.bottom, 30)
+                        .frame(maxWidth: .infinity)
+                        .onGeometryChange(for: CGFloat.self) { proxy in
+                            proxy.frame(in: .named(WalletSpace.name)).minY
+                        } action: { top in
+                            if restingContentTop == nil { restingContentTop = top }
+                            scrollOffset.value = (restingContentTop ?? top) - top
+                        }
+                    }
+                    // The wallet keeps its scroll position while a card is open; closing restores it exactly.
+                    .scrollDisabled(coordinator.isEngaged)
+                    WalletExpandedChrome(store: store, coordinator: coordinator, metrics: metrics, reduceMotion: reduceMotion)
+                    #if DEBUG
+                    if showInspector {
+                        VStack {
+                            Spacer()
+                            WalletAnimationInspector(tuning: coordinator.tuning, coordinator: coordinator) { showInspector = false }
+                        }
+                    }
+                    #endif
                 }
-                .frame(maxWidth: 610)
-                .padding(.top, 12)
-                .padding(.bottom, 30)
-                .frame(maxWidth: .infinity)
+                .coordinateSpace(.named(WalletSpace.name))
+                .onAppear { updateMetrics(root) }
+                .onChange(of: root.size) { _, _ in updateMetrics(root) }
+                .onChange(of: root.safeAreaInsets) { _, _ in updateMetrics(root) }
             }
-            .background(Color.walletPaper.ignoresSafeArea())
+            .background {
+                ZStack {
+                    Color.walletPaper
+                    // The expanded card sits on black; the stack fades away over it.
+                    Color.black.opacity(Double(min(1, max(0, coordinator.progress))))
+                }
+                .ignoresSafeArea()
+            }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: String.self) { id in
-                WalletItemDetail(store: store, itemID: id)
+            .onAppear { QRCodeCache.shared.preload(store.state.items.map(\.code)) }
+            .onChange(of: store.state.items.map(\.id)) { _, ids in
+                if let selected = coordinator.selectedID, !ids.contains(selected) { coordinator.resetImmediately() }
             }
             .sheet(item: $sheet) { sheet in
                 switch sheet {
@@ -93,6 +141,9 @@ struct WalletHome: View {
                     } label: {
                         Label("Appearance", systemImage: "circle.lefthalf.filled")
                     }
+                    #if DEBUG
+                    Button("Animation inspector", systemImage: "slider.horizontal.3") { showInspector = true }
+                    #endif
                     Button(role: .destructive) {
                         confirmReset = true
                     } label: {
@@ -184,6 +235,8 @@ struct WalletHome: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(Color.walletMuted)
             }
+            .padding(.horizontal, 20)
+            .opacity(chromeFade)
             if items.isEmpty {
                 WalletPanel {
                     VStack(alignment: .leading, spacing: 8) {
@@ -192,16 +245,16 @@ struct WalletHome: View {
                             .font(.subheadline).foregroundStyle(Color.walletMuted)
                     }
                 }
+                .padding(.horizontal, 20)
             } else {
-                LazyVStack(spacing: 9) {
-                    ForEach(items) { item in
-                        NavigationLink(value: item.id) {
-                            WalletCardFace(item: item, compact: true, defaultPayment: item.id == store.state.paymentCard)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                WalletCardStack(items: items, store: store, coordinator: coordinator,
+                                metrics: metrics, scrollOffset: scrollOffset, reduceMotion: reduceMotion)
             }
         }
+    }
+
+    private func updateMetrics(_ proxy: GeometryProxy) {
+        metrics.size = proxy.size
+        metrics.safeArea = proxy.safeAreaInsets
     }
 }

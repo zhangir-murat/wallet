@@ -67,6 +67,7 @@ struct WalletCardFace: View {
     let item: WalletItem
     var compact = false
     var defaultPayment = false
+    var cornerRadius: CGFloat = 15
 
     private var subtitle: String {
         if let number = item.maskedNumber { return number }
@@ -108,7 +109,7 @@ struct WalletCardFace: View {
                     .accessibilityHidden(true)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 15))
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
         .accessibilityElement(children: .combine)
     }
 }
