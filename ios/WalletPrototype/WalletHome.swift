@@ -18,6 +18,8 @@ struct WalletHome: View {
     @State private var scrollOffset = ScrollOffsetBox()
     #if DEBUG
     @State private var showInspector = false
+    /// Autoplay only: a corner square that flips black/white at each scripted event, so CI can find events in the video.
+    @State private var autoplayMarker: Bool?
     #endif
 
     private var currentSection: WalletSection {
@@ -59,6 +61,15 @@ struct WalletHome: View {
                     .scrollDisabled(coordinator.isEngaged)
                     WalletExpandedChrome(store: store, coordinator: coordinator, metrics: metrics, reduceMotion: reduceMotion)
                     #if DEBUG
+                    if let marker = autoplayMarker {
+                        Rectangle()
+                            .fill(marker ? Color.white : Color.black)
+                            .frame(width: 24, height: 24)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .ignoresSafeArea()
+                            .allowsHitTesting(false)
+                            .transaction { $0.animation = nil }
+                    }
                     if showInspector {
                         VStack {
                             Spacer()
@@ -262,7 +273,11 @@ struct WalletHome: View {
         guard ProcessInfo.processInfo.arguments.contains("-WalletAutoplay") else { return }
         setvbuf(stdout, nil, _IOLBF, 0)   // line-buffer so CI captures the log even if the app is killed
         func pause(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
-        func mark(_ label: String) { print(String(format: "AUTOPLAY_T %.3f %@", Date().timeIntervalSince1970, label)) }
+        func mark(_ label: String) {
+            autoplayMarker = !(autoplayMarker ?? true)
+            print(String(format: "AUTOPLAY_T %.3f %@", Date().timeIntervalSince1970, label))
+        }
+        autoplayMarker = false
         let speed = ProcessInfo.processInfo.arguments.contains("-WalletSlowMotion") ? 0.25 : 1
         coordinator.tuning.playbackSpeed = speed
         let wait = 1 / speed
