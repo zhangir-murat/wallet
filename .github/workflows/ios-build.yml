@@ -68,7 +68,7 @@ jobs:
         run: |
           brew install --quiet ffmpeg >/dev/null 2>&1 || brew install ffmpeg
           python3 - <<'PY'
-          import base64, re, subprocess
+          import base64, os, re, subprocess
           FPS = 60
           def marker_flips(video):
               # Read the autoplay marker (top-left square) at a fixed frame rate; each black/white flip is one event.
@@ -95,7 +95,10 @@ jobs:
                   offset = max(0.0, t - 0.05)
                   out = f"demo/sheet-{mode}-{label}.jpg"
                   subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{offset:.3f}", "-i", video,
-                                  "-t", str(span), "-vf", f"fps={fps},scale=150:-1,tile={tile}", "-frames:v", "1", "-q:v", "7", out], check=True)
+                                  "-t", str(span), "-vf", f"fps={fps},scale=150:-1,tile={tile}", "-frames:v", "1", "-q:v", "7", out])
+                  if not os.path.exists(out):
+                      print(f"SKIP {mode}-{label}: no frames at {offset:.2f}s")
+                      continue
                   data = base64.b64encode(open(out, "rb").read()).decode()
                   print(f"SHEET_BEGIN {mode}-{label} offset={offset:.3f}")
                   for i in range(0, len(data), 120):
