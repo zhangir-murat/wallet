@@ -700,12 +700,10 @@ function markPills(anim){
   if (!anim){ th.offsetWidth; th.classList.remove('nofx'); bar.offsetWidth; bar.classList.remove('nofx-all'); }
   if (bar.scrollWidth > bar.clientWidth + 1) bar.scrollTo({left:Math.max(0, x - (bar.clientWidth - w) / 2), behavior: anim ? 'smooth' : 'auto'});
 }
+/* Every section shows only its cards; the selected pill already names the section. */
 function renderHead(){
-  const h = $('sechead'), s = sec(ui.filter);
-  if (!s || s.id === 'all'){ h.className = 'sechead none'; h.innerHTML = ''; return; }
-  const n = count(s.id), items = `${n} item${n === 1 ? '' : 's'}`;
-  h.className = 'sechead';
-  h.innerHTML = `<span class="tile" style="background:${s.color}">${ic(s.icon)}</span><div><div class="t">${esc(s.name)}</div><div class="s">${s.sub ? esc(s.sub) + ' · ' : ''}${items}</div></div>`;
+  const h = $('sechead');
+  h.className = 'sechead none'; h.innerHTML = '';
 }
 function setFilter(id){
   if (!sec(id) || (sec(id).visible === false && id !== 'all')) id = 'all';
