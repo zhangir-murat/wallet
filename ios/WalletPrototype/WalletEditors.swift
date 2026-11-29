@@ -162,7 +162,7 @@ struct SectionEditor: View {
         NavigationStack {
             Form {
                 Section("Startup") {
-                    Picker("Open wallet to", selection: Binding(get: { store.state.home }, set: { store.setHome($0) })) {
+                    Picker("Open wallet to", selection: Binding(get: { store.launchSectionID }, set: { store.setHome($0) })) {
                         ForEach(store.visibleSections) { section in
                             Label(section.name, systemImage: section.icon).tag(section.id)
                         }

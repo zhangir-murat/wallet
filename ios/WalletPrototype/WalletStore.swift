@@ -137,9 +137,15 @@ struct WalletItem: Codable, Identifiable {
 struct WalletState: Codable {
     var items: [WalletItem]
     var sections: [WalletSection]
-    var home = "favorites"
+    var home = WalletState.defaultHome
+    /// Set once saved wallets have been moved to open on Favorites (older builds could leave them on All).
+    var startsOnFavorites: Bool? = true
     var paymentCard: String?
     var appearance: WalletAppearance = .system
+}
+
+extension WalletState {
+    static let defaultHome = "favorites"
 }
 
 enum WalletAppearance: String, Codable, CaseIterable, Identifiable {
@@ -230,7 +236,21 @@ final class WalletStore {
         self.defaults = defaults
         state = defaults.data(forKey: Self.storageKey)
             .flatMap { try? JSONDecoder().decode(WalletState.self, from: $0) } ?? .demo()
+        if state.startsOnFavorites != true {
+            // One-time move for wallets saved by earlier builds, which could fall back to All for good.
+            update {
+                $0.home = WalletState.defaultHome
+                $0.startsOnFavorites = true
+            }
+        }
         settleCashRequests()
+    }
+
+    /// The section shown when the app opens: the chosen one if it's visible, otherwise Favorites, otherwise All.
+    var launchSectionID: String {
+        let visible = Set(visibleSections.map(\.id))
+        for id in [state.home, WalletState.defaultHome] where visible.contains(id) { return id }
+        return WalletSection.all.id
     }
 
     var visibleSections: [WalletSection] { [.all] + state.sections.filter(\.isVisible) }
@@ -262,7 +282,6 @@ final class WalletStore {
         guard let index = state.sections.firstIndex(where: { $0.id == id }) else { return }
         update {
             $0.sections[index].isVisible = visible
-            if !visible && $0.home == id { $0.home = "all" }
         }
     }
 
@@ -275,7 +294,7 @@ final class WalletStore {
         update {
             $0.sections.removeAll { $0.id == id }
             for index in $0.items.indices { $0.items[index].sections.remove(id) }
-            if $0.home == id { $0.home = "all" }
+            if $0.home == id { $0.home = WalletState.defaultHome }
         }
     }
 

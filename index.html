@@ -533,7 +533,7 @@ function seed(){
   ];
   const map = {}; cards.forEach(c => map[c.id] = c);
   return {
-    v:3, home:'default', payCard:'halo',
+    v:4, home:'default', payCard:'halo',
     sections:[
       {id:'all', name:'All', icon:'grid', color:'#636366'},
       {id:'default', name:'Favorites', icon:'star', color:'#ff9f0a', sub:'Opens first · Pay & Express Mode'},
@@ -562,11 +562,21 @@ function load(){ try {
     Object.values(s.cards).forEach(c => { const f = fresh[c.id]; if (f && f.art && !c.art){ c.art = f.art; c.name = f.name; } });
     s.v = 3;
   }
-  return s.v === 3 ? s : null; } catch { return null; } }
+  if (s.v === 3){ // earlier versions could leave the wallet opening on All for good; start on Favorites again
+    s.home = 'default';
+    s.v = 4;
+  }
+  return s.v === 4 ? s : null; } catch { return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 let S = load() || seed();
+save();   // persist any migration so it runs once
 
-const ui = {filter:S.home, detail:null, scale:1, bare:false, drag:null, swipe:null, suppress:false, pay:null, sheet:null};
+/* The section shown at launch: the chosen one if visible, otherwise Favorites, otherwise All. */
+function launchSection(){
+  const ok = id => { const x = S.sections.find(s => s.id === id); return x && (x.id === 'all' || x.visible !== false); };
+  return ok(S.home) ? S.home : ok('default') ? 'default' : 'all';
+}
+const ui = {filter:launchSection(), detail:null, scale:1, bare:false, drag:null, swipe:null, suppress:false, pay:null, sheet:null};
 const els = new Map();
 const app = $('app'), scroller = $('scroller'), stack = $('stack'), dpanel = $('dpanel'), layer = $('layer');
 const PEEK = 49;
@@ -1063,7 +1073,7 @@ function openSheet(title, body, {right, onRight, left = 'Cancel'} = {}){
   layer.offsetHeight; layer.classList.add('open');
 }
 function setSheet(title, body, opts = {}){
-  if (!ui.sheet) return openSheet(title, body, opts);
+  if (!ui.sheet || !layer.querySelector('.sheet')) return openSheet(title, body, opts);
   layer.querySelector('.sh-title').textContent = title;
   $('shBody').innerHTML = body;
   const head = layer.querySelector('.sh-head');
@@ -1088,7 +1098,7 @@ function openMenu(){
 /* Edit Sections */
 function sectionsBody(){
   const vis = S.sections.filter(s => s.visible !== false);
-  const opens = vis.map(s => `<button class="row" data-act="sec-home" data-id="${s.id}"><span class="tile" style="background:${s.color}">${ic(s.icon)}</span><span class="grow">${esc(s.name)}</span>${S.home === s.id ? ic('check', 'tint') : ''}</button>`).join('');
+  const opens = vis.map(s => `<button class="row" data-act="sec-home" data-id="${s.id}"><span class="tile" style="background:${s.color}">${ic(s.icon)}</span><span class="grow">${esc(s.name)}</span>${launchSection() === s.id ? ic('check', 'tint') : ''}</button>`).join('');
   const rows = S.sections.map((s, i) => `<div class="row">
       <span class="tile" style="background:${s.color}">${ic(s.icon)}</span>
       <div class="grow"><div>${esc(s.name)}</div><div class="sub">${count(s.id)} item${count(s.id) === 1 ? '' : 's'}</div></div>
@@ -1297,7 +1307,7 @@ screen.addEventListener('click', e => {
       const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       r.dataset.theme = dark ? 'light' : 'dark'; closeSheet(); break; }
     case 'reset': setSheet('Reset Demo Data', `<div class="group" style="margin-top:8px"><div class="confirm"><b>Reset everything?</b>Cards, sections, order and balances go back to the original demo.<div class="btns"><button class="pbtn gray" data-act="sheet-close">Cancel</button><button class="pbtn red" data-act="reset-yes">Reset</button></div></div></div>`); break;
-    case 'reset-yes': S = seed(); save(); for (const el of els.values()) el.remove(); els.clear(); SP.clear(); closeSheet(); closeDetail(); setFilter(S.home); toast('Demo data restored', 'check'); break;
+    case 'reset-yes': S = seed(); save(); for (const el of els.values()) el.remove(); els.clear(); SP.clear(); closeSheet(); closeDetail(); setFilter(launchSection()); toast('Demo data restored', 'check'); break;
     case 'pay': if (c) openPay(c.id); break;
     case 'present': if (c) openPay(c.id, 'id'); break;
     case 'pay-close': closePay(); break;
@@ -1378,7 +1388,6 @@ screen.addEventListener('change', e => {
   switch (t.dataset.chg){
     case 'sec-vis': {
       const s = S.sections[+t.dataset.i]; s.visible = t.checked;
-      if (!t.checked && S.home === s.id) S.home = 'all';
       if (!t.checked && ui.filter === s.id) setFilter('all');
       save(); renderPills(); openSections(); break; }
     case 'express': c.data.express = t.checked; save(); renderPanel(); toast(`Express Mode ${t.checked ? 'on' : 'off'}`, 'nfc'); break;
@@ -1400,7 +1409,7 @@ document.querySelector('[data-act="card-more"]').innerHTML = ic('more');
 document.querySelector('[data-act="pay-close"]').innerHTML = ic('x');
 document.querySelector('.dbar [data-act="close-detail"]').innerHTML = ic('x');
 cashArt(); fit(); clock(); setInterval(clock, 15000);
-if (sec(ui.filter) && sec(ui.filter).visible === false) ui.filter = 'all';
+ui.filter = launchSection();
 renderPills(); renderHead(); layoutList(true);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measurePills(); markPills(false); });
 let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { fit(); layout(); markPills(false); }, 60); });

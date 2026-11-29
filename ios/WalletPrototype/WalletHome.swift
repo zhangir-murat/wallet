@@ -23,7 +23,7 @@ struct WalletHome: View {
     #endif
 
     private var currentSection: WalletSection {
-        store.visibleSections.first { $0.id == (selection ?? store.state.home) } ?? .all
+        store.visibleSections.first { $0.id == (selection ?? store.launchSectionID) } ?? .all
     }
 
     /// Header, section bar and section title fade out together as the card controls fade in.
