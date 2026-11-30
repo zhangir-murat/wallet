@@ -204,6 +204,12 @@ body.bare .island.show{opacity:1;width:300px;margin-left:-150px}
 .dbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
 .dbar .done{color:var(--tint);font-size:17px;font-weight:600;padding:8px 4px}
 .app.detail .dbar{opacity:1;pointer-events:auto;transition-delay:.15s}
+.dbar-r{display:flex;gap:10px}
+.cbtn.fav .ic{transition:fill .2s,color .2s}
+.cbtn.fav.on{color:#ff9f0a}
+.cbtn.fav.on .ic{fill:currentColor}
+.cbtn.fav.pop .ic{animation:starpop .38s cubic-bezier(.2,.9,.25,1.4)}
+@keyframes starpop{40%{transform:scale(1.3)}}
 .app.detail .hdr,.app.detail .pills,.app.detail .sechead,.app.detail .editlink{opacity:0;pointer-events:none}
 .app.detail .hdr,.app.detail .pills{transform:translateY(-8px)}
 .pills{transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.25,1)}
@@ -378,7 +384,10 @@ body.bare .pay-x{top:14px}
           </div>
           <div class="dbar">
             <button class="cbtn" data-act="close-detail" aria-label="Close card"></button>
-            <button class="cbtn" data-act="card-more" aria-label="Card details"></button>
+            <div class="dbar-r">
+              <button class="cbtn fav" data-act="fav-toggle" aria-pressed="false" aria-label="Add to Favorites"></button>
+              <button class="cbtn" data-act="card-more" aria-label="Card details"></button>
+            </div>
           </div>
           <div class="dpanel" id="dpanel"></div>
         </div>
@@ -928,7 +937,25 @@ function onCardClick(e, id){
 }
 function openDetail(id){
   PULL.y = 0; PULL.ty = 0;
-  ui.detail = id; renderPanel(); app.classList.add('detail'); layoutDetail(); dpanel.scrollTop = 0;
+  ui.detail = id; renderPanel(); syncFav(); app.classList.add('detail'); layoutDetail(); dpanel.scrollTop = 0;
+}
+/* Star in the open card's toolbar: filled when the card is in Favorites. */
+function syncFav(){
+  const c = S.cards[ui.detail], b = document.querySelector('[data-act="fav-toggle"]');
+  if (!c || !b) return;
+  const on = c.sections.includes('default');
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on);
+  b.setAttribute('aria-label', on ? 'Remove from Favorites' : 'Add to Favorites');
+}
+function toggleFav(){
+  const c = S.cards[ui.detail]; if (!c) return;
+  const on = !c.sections.includes('default');
+  c.sections = on ? [...c.sections, 'default'] : c.sections.filter(x => x !== 'default');
+  save(); syncFav();
+  const b = document.querySelector('[data-act="fav-toggle"]');
+  b.classList.remove('pop'); b.offsetWidth; if (on) b.classList.add('pop');
+  toast(on ? 'Added to Favorites' : 'Removed from Favorites', 'star');
 }
 function closeDetail(){
   if (!ui.detail) return;
@@ -1301,6 +1328,7 @@ screen.addEventListener('click', e => {
     case 'sheet-close': closeSheet(); break;
     case 'close-detail': closeDetail(); break;
     case 'card-more': openCardSheet(); break;
+    case 'fav-toggle': toggleFav(); break;
     case 'theme': {
       const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       r.dataset.theme = dark ? 'light' : 'dark'; closeSheet(); break; }
@@ -1389,7 +1417,7 @@ screen.addEventListener('change', e => {
       if (!t.checked && ui.filter === s.id) setFilter('all');
       save(); renderPills(); openSections(); break; }
     case 'express': c.data.express = t.checked; save(); renderPanel(); toast(`Express Mode ${t.checked ? 'on' : 'off'}`, 'nfc'); break;
-    case 'card-default': c.sections = t.checked ? [...c.sections, 'default'] : c.sections.filter(x => x !== 'default'); save(); renderHead(); toast(t.checked ? 'Added to Favorites' : 'Removed from Favorites', 'star'); break;
+    case 'card-default': c.sections = t.checked ? [...c.sections, 'default'] : c.sections.filter(x => x !== 'default'); save(); renderHead(); syncFav(); toast(t.checked ? 'Added to Favorites' : 'Removed from Favorites', 'star'); break;
   }
 });
 addEventListener('keydown', e => {
@@ -1404,6 +1432,7 @@ function clock(){ const d = new Date(); $('clock').textContent = d.toLocaleTimeS
 document.querySelector('[data-act="add"]').innerHTML = ic('plus');
 document.querySelector('.hdr [data-act="menu"]').innerHTML = ic('more');
 document.querySelector('[data-act="card-more"]').innerHTML = ic('more');
+document.querySelector('[data-act="fav-toggle"]').innerHTML = ic('star');
 document.querySelector('[data-act="pay-close"]').innerHTML = ic('x');
 document.querySelector('.dbar [data-act="close-detail"]').innerHTML = ic('x');
 cashArt(); fit(); clock(); setInterval(clock, 15000);
