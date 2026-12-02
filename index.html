@@ -719,12 +719,15 @@ function setFilter(id){
   ui.filter = id; markPills(true); renderHead();
   // Each section loads its own gallery: the current cards drop away together, then the new set deals in fresh.
   const tok = ui.ftok = (ui.ftok || 0) + 1;
-  for (const [cid, el] of els) if (!el.hidden){ el.dataset.tok = ''; el.style.opacity = 0; const sp = SP.get(cid); if (sp) go(cid, sp.y + 36, .97, {cfg:SPRING.snap}); }
+  for (const [cid, el] of els) if (!el.hidden){
+    el.dataset.tok = ''; el.style.transition = `opacity ${GALLERY.fadeOutMs}ms ease`; el.style.opacity = 0;
+    const sp = SP.get(cid); if (sp) go(cid, sp.y + 16, .985, {cfg:SPRING.snap});
+  }
   setTimeout(() => {
     if (ui.ftok !== tok) return;
-    for (const el of els.values()) el.hidden = true;
+    for (const el of els.values()){ el.hidden = true; el.style.transition = ''; }
     scroller.scrollTop = 0; layoutList(true);
-  }, RM ? 0 : 170);
+  }, RM ? 0 : GALLERY.swapMs);
 }
 
 /* ---------------- stack ---------------- */
@@ -749,7 +752,10 @@ const ch = c => Math.round(cw() / (c.ratio || 1.586));
    Every card has its own damped spring (position + scale). Targets can be retargeted mid-flight
    without jumps, staggered with a delay, and the overscroll "pull" is a spring too. */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SPRING = {list:{k:250, c:27}, open:{k:230, c:26}, close:{k:200, c:21}, snap:{k:520, c:44}, pull:{k:260, c:24}};
+const SPRING = {list:{k:250, c:27}, open:{k:230, c:26}, close:{k:200, c:21}, snap:{k:520, c:44}, pull:{k:260, c:24}, enter:{k:430, c:40}};
+/* Section switch: the old gallery fades out quickly and the new one starts while it is still fading.
+   The stagger is capped so a long section (All) settles as fast as a short one. */
+const GALLERY = {fadeOutMs:120, swapMs:80, staggerMs:12, staggerCap:5, rise:24};
 const SP = new Map();
 const PULL = {y:0, v:0, ty:0, s:1, vs:0, ts:1, at:0, k:SPRING.pull.k, c:SPRING.pull.c};
 function go(id, ty, ts = 1, {delay = 0, cfg = SPRING.list, jump = false, v = null} = {}){
@@ -815,8 +821,8 @@ function layoutList(enter = false, mode = 'list'){
     const c = S.cards[id], el = cardEl(c), h = ch(c), wasShown = !el.hidden && el.style.opacity !== '0';
     el.dataset.tok = ''; el.hidden = false; el.style.height = h + 'px'; el.style.zIndex = i + 1;
     if (enter && !wasShown){
-      el.classList.add('nofx'); el.style.opacity = 0; go(id, y + 70 + i * 6, .97, {jump:true}); el.offsetHeight; el.classList.remove('nofx');
-      el.style.opacity = 1; go(id, y, 1, {delay:i * 26, cfg:SPRING.list});
+      el.classList.add('nofx'); el.style.opacity = 0; go(id, y + GALLERY.rise, .985, {jump:true}); el.offsetHeight; el.classList.remove('nofx');
+      el.style.opacity = 1; go(id, y, 1, {delay:Math.min(i, GALLERY.staggerCap) * GALLERY.staggerMs, cfg:SPRING.enter});
     } else if (mode === 'close'){
       el.style.opacity = 1;
       go(id, y, 1, {delay:id === ui.lastDetail ? 0 : 30 + (k++) * 24, cfg:SPRING.close});
